@@ -63,6 +63,12 @@ export async function ensureAdmin(userId: string, email: string) {
   await db.update(profiles).set({ role: "admin" }).where(and(eq(profiles.userId, userId), sql`${profiles.role} <> 'admin'`));
 }
 
+export async function updateDepositAddress(depositAddress: string) {
+  await db.insert(settings).values({ key: "deposit_address", value: depositAddress })
+    .onConflictDoUpdate({ target: settings.key, set: { value: depositAddress } });
+  return { ok: true };
+}
+
 export async function getSettings() {
   const rows = await db.select().from(settings);
   const map: Record<string, string> = {};

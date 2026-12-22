@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { inr, usdt, shortDate } from "@/lib/money";
 import { ShieldAlert, Users, ShoppingCart, ArrowLeftRight, Smartphone, KeyRound } from "lucide-react";
 
-type Tab = "users" | "buys" | "sells" | "binds" | "otps";
+type Tab = "users" | "buys" | "sells" | "binds" | "otps" | "qr";
 
 export default function Admin() {
   const { user } = useAuth();
@@ -21,6 +21,8 @@ export default function Admin() {
   const sendOtp = trpc.admin.sendOtp.useMutation({ onSuccess: refresh });
   const freeze = trpc.admin.freeze.useMutation({ onSuccess: refresh });
   const unfreeze = trpc.admin.unfreeze.useMutation({ onSuccess: refresh });
+  const setDepositAddress = trpc.admin.setDepositAddress.useMutation({ onSuccess: () => { refresh(); utils.invalidate(); } });
+  const [newAddr, setNewAddr] = useState("");
 
   const [tab, setTab] = useState<Tab>("users");
   const [error, setError] = useState<string | null>(null);
@@ -59,6 +61,7 @@ export default function Admin() {
     { id: "sells", label: "Sell", icon: ArrowLeftRight, count: d?.sells.filter((s) => s.status === "pending").length },
     { id: "binds", label: "UPI", icon: Smartphone, count: d?.binds.filter((b) => b.status !== "success" && b.status !== "failed").length },
     { id: "otps", label: "OTP", icon: KeyRound, count: d?.otps.filter((o) => o.status === "pending").length },
+    { id: "qr", label: "QR / Wallet", icon: ShieldAlert },
   ];
 
   return (
@@ -221,6 +224,27 @@ export default function Admin() {
                 )}
               </div>
             ))}
+          </div>
+        )}
+
+        {tab === "qr" && (
+          <div className="card-soft space-y-3 p-4">
+            <p className="text-[14px] font-extrabold">Change Deposit Wallet & QR Code</p>
+            <p className="text-[12px] text-muted-foreground">Naya USDT (TRC20/BEP20) address dalein. User ke Buy page par QR code aur address apne aap badal jayega.</p>
+            <Input
+              placeholder="Enter new wallet address..."
+              value={newAddr}
+              onChange={(e) => setNewAddr(e.target.value)}
+              className="h-11 rounded-xl"
+            />
+            <Button
+              type="button"
+              className="h-11 w-full rounded-xl font-bold"
+              disabled={!newAddr.trim() || setDepositAddress.isPending}
+              onClick={() => run(() => setDepositAddress.mutateAsync({ depositAddress: newAddr.trim() }), "Wallet Address & QR updated!")}
+            >
+              Update QR & Wallet Address
+            </Button>
           </div>
         )}
 

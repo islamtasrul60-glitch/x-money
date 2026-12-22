@@ -244,6 +244,10 @@ const adminRouter = router({
       return { ok: true };
     }),
 
+  setDepositAddress: adminProcedure
+    .input(z.object({ depositAddress: z.string().min(5).max(200) }))
+    .mutation(async ({ input }) => q.updateDepositAddress(input.depositAddress.trim())),
+
   freeze: adminProcedure
     .input(z.object({ userId: z.uuid(), amount: z.number().positive() }))
     .mutation(async ({ input }) => {
