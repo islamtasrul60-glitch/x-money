@@ -75,7 +75,7 @@ export async function getSettings() {
   for (const r of rows) map[r.key] = r.value;
   return {
     rate: Number(map.rate ?? RATE) || RATE,
-    depositAddress: map.deposit_address ?? "0xdE891A7d47c00e2a1830fFe34bB0C443381eb731",
+    depositAddress: map.deposit_address ?? "0x3d294e6c26a5b2ab576fc26103de40e8082cface",
     telegram: map.telegram ?? "kkmoneysupport",
   };
 }
